@@ -1,0 +1,43 @@
+--- TAC ---
+000: assign i 0
+001: assign sum 0
+002: label L0
+003: < t0 i 5
+004: ifFalseGoto t0 L1
+005: + t1 i 1
+006: assign i t1
+007: + t2 sum i
+008: assign sum t2
+009: goto L0
+010: label L1
+011: print sum
+--- Bytecode ---
+000: ('PUSH_CONST', 0)
+001: ('STORE', 'i')
+002: ('PUSH_CONST', 0)
+003: ('STORE', 'sum')
+004: ('LABEL', 'L0')
+005: ('LOAD', 'i')
+006: ('PUSH_CONST', 5)
+007: ('LT',)
+008: ('STORE', 't0')
+009: ('LOAD', 't0')
+010: ('JZ', 'L1')
+011: ('LOAD', 'i')
+012: ('PUSH_CONST', 1)
+013: ('ADD',)
+014: ('STORE', 't1')
+015: ('LOAD', 't1')
+016: ('STORE', 'i')
+017: ('LOAD', 'sum')
+018: ('LOAD', 'i')
+019: ('ADD',)
+020: ('STORE', 't2')
+021: ('LOAD', 't2')
+022: ('STORE', 'sum')
+023: ('JMP', 'L0')
+024: ('LABEL', 'L1')
+025: ('LOAD', 'sum')
+026: ('PRINT',)
+--- VM Output ---
+15
