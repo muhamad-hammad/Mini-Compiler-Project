@@ -1,0 +1,54 @@
+--- TAC ---
+000: assign a 0
+001: assign b 1
+002: assign i 2
+003: label L0
+004: <= t0 i 10
+005: ifFalseGoto t0 L2
+006: label L1
+007: + t1 a b
+008: assign t t1
+009: assign a b
+010: assign b t
+011: + t2 i 1
+012: assign i t2
+013: goto L0
+014: label L2
+015: print b
+--- Bytecode ---
+000: ('PUSH_CONST', 0)
+001: ('STORE', 'a')
+002: ('PUSH_CONST', 1)
+003: ('STORE', 'b')
+004: ('PUSH_CONST', 2)
+005: ('STORE', 'i')
+006: ('LABEL', 'L0')
+007: ('LOAD', 'i')
+008: ('PUSH_CONST', 10)
+009: ('LE',)
+010: ('STORE', 't0')
+011: ('LOAD', 't0')
+012: ('JZ', 'L2')
+013: ('LABEL', 'L1')
+014: ('LOAD', 'a')
+015: ('LOAD', 'b')
+016: ('ADD',)
+017: ('STORE', 't1')
+018: ('LOAD', 't1')
+019: ('STORE', 't')
+020: ('LOAD', 'b')
+021: ('STORE', 'a')
+022: ('LOAD', 't')
+023: ('STORE', 'b')
+024: ('LOAD', 'i')
+025: ('PUSH_CONST', 1)
+026: ('ADD',)
+027: ('STORE', 't2')
+028: ('LOAD', 't2')
+029: ('STORE', 'i')
+030: ('JMP', 'L0')
+031: ('LABEL', 'L2')
+032: ('LOAD', 'b')
+033: ('PRINT',)
+--- VM Output ---
+55

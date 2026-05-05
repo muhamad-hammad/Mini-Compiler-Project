@@ -1,0 +1,93 @@
+--- TAC ---
+000: goto __main__
+001: label fib
+002: <= t0 n 1
+003: ifFalseGoto t0 L0
+004: ret n
+005: goto L1
+006: label L0
+007: label L1
+008: assign a 0
+009: assign b 1
+010: assign i 2
+011: label L2
+012: <= t1 i n
+013: ifFalseGoto t1 L4
+014: label L3
+015: + t2 a b
+016: assign t t2
+017: assign a b
+018: assign b t
+019: + t3 i 1
+020: assign i t3
+021: goto L2
+022: label L4
+023: ret b
+024: ret
+025: label __main__
+026: assign x 10
+027: param x
+028: call t4 fib 1
+029: assign y t4
+030: print y
+--- Bytecode ---
+000: ('JMP', '__main__')
+001: ('LABEL', 'fib')
+002: ('LOAD', 'n')
+003: ('PUSH_CONST', 1)
+004: ('LE',)
+005: ('STORE', 't0')
+006: ('LOAD', 't0')
+007: ('JZ', 'L0')
+008: ('LOAD', 'n')
+009: ('RET',)
+010: ('JMP', 'L1')
+011: ('LABEL', 'L0')
+012: ('LABEL', 'L1')
+013: ('PUSH_CONST', 0)
+014: ('STORE', 'a')
+015: ('PUSH_CONST', 1)
+016: ('STORE', 'b')
+017: ('PUSH_CONST', 2)
+018: ('STORE', 'i')
+019: ('LABEL', 'L2')
+020: ('LOAD', 'i')
+021: ('LOAD', 'n')
+022: ('LE',)
+023: ('STORE', 't1')
+024: ('LOAD', 't1')
+025: ('JZ', 'L4')
+026: ('LABEL', 'L3')
+027: ('LOAD', 'a')
+028: ('LOAD', 'b')
+029: ('ADD',)
+030: ('STORE', 't2')
+031: ('LOAD', 't2')
+032: ('STORE', 't')
+033: ('LOAD', 'b')
+034: ('STORE', 'a')
+035: ('LOAD', 't')
+036: ('STORE', 'b')
+037: ('LOAD', 'i')
+038: ('PUSH_CONST', 1)
+039: ('ADD',)
+040: ('STORE', 't3')
+041: ('LOAD', 't3')
+042: ('STORE', 'i')
+043: ('JMP', 'L2')
+044: ('LABEL', 'L4')
+045: ('LOAD', 'b')
+046: ('RET',)
+047: ('RET',)
+048: ('LABEL', '__main__')
+049: ('PUSH_CONST', 10)
+050: ('STORE', 'x')
+051: ('LOAD', 'x')
+052: ('CALL', 'fib', 1)
+053: ('STORE', 't4')
+054: ('LOAD', 't4')
+055: ('STORE', 'y')
+056: ('LOAD', 'y')
+057: ('PRINT',)
+--- VM Output ---
+55
