@@ -190,3 +190,14 @@ Mini Compiler Project/
 | `while_test.ns` | `15` (while loop sum) |
 | `test_fib.ns` | `55` (recursive function call) |
 | `constfold_test.ns` | `14` (constant folding optimizer) |
+
+### Error Handling
+
+Programs that intentionally fail at each compiler phase. Each file in `examples/errors/` triggers a different error; the expected error message is recorded in `outputs/errors/<name>.txt`.
+
+| File | Phase | Error |
+|------|-------|-------|
+| `examples/errors/lex_error.ns` | Lexer | `Unexpected '@' at 2:7` |
+| `examples/errors/parse_error.ns` | Parser | `Expected ; at 2:1, got PRINT(print)` |
+| `examples/errors/undefined_var.ns` | Semantic | `Undeclared variable y` |
+| `examples/errors/type_error.ns` | Semantic | `Type mismatch assigning float to int variable x` |
