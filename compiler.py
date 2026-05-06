@@ -15,7 +15,7 @@ Usage:
     python compiler.py vm out.byte
 """
 
-import re, sys, argparse, textwrap, json
+import re, sys, argparse, textwrap, json, io, contextlib
 from collections import namedtuple, deque
 
 # ------------------ LEXER ------------------
@@ -676,35 +676,114 @@ EXAMPLES = {
 }
 
 # ------------------ CLI ------------------
+KNOWN_ACTIONS = {'run','compile','vm','example'}
+
+def _run_with_dumps(compiled):
+    print('--- TAC ---'); print_tac(compiled['tac'])
+    print('--- Bytecode ---'); print_bytecode(compiled['bytecode'])
+    print('--- VM Output ---'); VM(compiled['bytecode'], compiled.get('func_params', {})).run()
+
+def _run_silent(compiled):
+    VM(compiled['bytecode'], compiled.get('func_params', {})).run()
+
+def _compile_to_file(compiled, out_path):
+    with open(out_path,'w') as f: json.dump(compiled['bytecode'], f)
+    print('Wrote bytecode to', out_path)
+
+def repl():
+    # Strategy: accumulate source and recompile+rerun each turn; suppress prior turns' output.
+    print('NumScript REPL  --  :help for commands')
+    accumulated = ''
+    prev_output_lines = 0
+    while True:
+        try:
+            buf = input('numscript> ')
+        except (EOFError, KeyboardInterrupt):
+            print(); return
+        s = buf.strip()
+        if s in (':quit', ':exit'): return
+        if s == ':help':
+            print('Commands: :quit/:exit  |  :tac (dump TAC of accumulated source)  |  :help')
+            print('Multi-line: open a `{` and the prompt becomes `... ` until braces balance.')
+            continue
+        if s == ':tac':
+            if not accumulated.strip(): print('(no code yet)'); continue
+            try: print_tac(compile_source(accumulated)['tac'])
+            except Exception as e: print(f'Error: {e}')
+            continue
+        if not s: continue
+        # Multi-line: keep reading until braces balance
+        depth = buf.count('{') - buf.count('}')
+        while depth > 0:
+            try: more = input('... ')
+            except (EOFError, KeyboardInterrupt): print(); return
+            buf += '\n' + more
+            depth = buf.count('{') - buf.count('}')
+        candidate = accumulated + '\n' + buf
+        try:
+            compiled = compile_source(candidate)
+            cap = io.StringIO()
+            with contextlib.redirect_stdout(cap):
+                VM(compiled['bytecode'], compiled.get('func_params', {})).run()
+            out_lines = cap.getvalue().splitlines()
+            for line in out_lines[prev_output_lines:]:
+                print(line)
+            prev_output_lines = len(out_lines)
+            accumulated = candidate
+        except Exception as e:
+            print(f'Error: {e}')
+
 def main(argv):
-    ap=argparse.ArgumentParser()
-    ap.add_argument('action', choices=['run','compile','vm','example'])
-    ap.add_argument('path', nargs='?', default=None)
-    ap.add_argument('-o','--out', default='out.byte')
+    ap=argparse.ArgumentParser(
+        usage='compiler.py [action|source.ns] [path] [-o OUT] [--debug] [--interactive]')
+    ap.add_argument('first', nargs='?', default=None,
+        help='subcommand (run/compile/vm/example) or path to a .ns source file')
+    ap.add_argument('path', nargs='?', default=None,
+        help='source file when using a subcommand')
+    ap.add_argument('-o','--out', default=None, help='output bytecode file')
+    ap.add_argument('--debug', action='store_true',
+        help='dump TAC and bytecode before running (direct-path form only)')
+    ap.add_argument('--interactive', action='store_true',
+        help='launch the NumScript REPL')
     args=ap.parse_args(argv)
-    if args.action=='example':
-        name=args.path or 'fib'
+
+    if args.interactive:
+        repl(); return
+
+    if args.first is None:
+        ap.print_help(); return
+
+    # Direct-path form: `compiler.py input.ns [-o out] [--debug]`
+    if args.first not in KNOWN_ACTIONS:
+        src_path = args.first
+        with open(src_path,'r') as f: src=f.read()
+        compiled = compile_source(src)
+        if args.out:
+            _compile_to_file(compiled, args.out)
+        elif args.debug:
+            _run_with_dumps(compiled)
+        else:
+            _run_silent(compiled)
+        return
+
+    # Subcommand form (back-compat)
+    action, path = args.first, args.path
+    if action=='example':
+        name=path or 'fib'
         if name not in EXAMPLES: print('Available examples:',','.join(EXAMPLES.keys())); return
         print(EXAMPLES[name]); return
-    if args.action=='run':
-        if not args.path: print('Provide source file'); return
-        with open(args.path,'r') as f: src=f.read()
-        compiled=compile_source(src)
-        print('--- TAC ---'); print_tac(compiled['tac'])
-        print('--- Bytecode ---'); print_bytecode(compiled['bytecode'])
-        print('--- VM Output ---'); vm = VM(compiled['bytecode'], compiled.get('func_params', {})); vm.run()
-    elif args.action=='compile':
-        if not args.path: print('Provide source file'); return
-        with open(args.path,'r') as f: src=f.read()
-        compiled=compile_source(src)
-        with open(args.out,'w') as f: json.dump(compiled['bytecode'], f)
-        print('Wrote bytecode to', args.out)
-    elif args.action=='vm':
-        if not args.path: print('Provide bytecode file'); return
-        with open(args.path,'r') as f: bc=json.load(f)
-        vm=VM(bc); vm.run()
-    else:
-        print('Unknown action')
+    if action=='run':
+        if not path: print('Provide source file'); return
+        with open(path,'r') as f: src=f.read()
+        _run_with_dumps(compile_source(src))
+    elif action=='compile':
+        if not path: print('Provide source file'); return
+        with open(path,'r') as f: src=f.read()
+        _compile_to_file(compile_source(src), args.out or 'out.byte')
+    elif action=='vm':
+        if not path: print('Provide bytecode file'); return
+        with open(path,'r') as f: bc=json.load(f)
+        VM(bc).run()
 
 if __name__=='__main__':
     main(sys.argv[1:])
