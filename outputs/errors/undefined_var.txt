@@ -1,0 +1,6 @@
+Phase: Semantic analysis
+Intent: `y` is referenced inside `print(y)` but never declared. Symbol-table
+lookup fails and the analyzer raises an undeclared-variable error.
+Expected error (last line of output):
+
+Exception: Undeclared variable y
