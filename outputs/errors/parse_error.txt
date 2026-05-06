@@ -1,0 +1,6 @@
+Phase: Syntax analysis
+Intent: Statements must end in `;`. Line 1 is missing the semicolon, and the
+parser reports the unexpected token where the `;` was expected.
+Expected error (last line of output):
+
+SyntaxError: Expected ; at 2:1, got PRINT(print)
