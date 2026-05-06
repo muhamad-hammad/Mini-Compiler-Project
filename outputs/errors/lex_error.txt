@@ -1,0 +1,9 @@
+Phase: Lexical analysis
+Intent: '@' is not a valid token in NumScript; the lexer rejects it.
+Expected error (last line of output):
+
+SyntaxError: Unexpected '@' at 2:7
+
+Note: NumScript supports `//` line comments per the language spec, but a known
+bug in TOKEN_SPEC ordering causes `//` to be tokenized as two `/` operators,
+so source-level comments cannot be included in these test files.
