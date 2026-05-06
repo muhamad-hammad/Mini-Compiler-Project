@@ -1,0 +1,6 @@
+Phase: Semantic analysis
+Intent: `x` is declared as int by `x = 5;`. Reassigning a float to it on the
+next line is rejected (int -> float is allowed; float -> int is not).
+Expected error (last line of output):
+
+Exception: Type mismatch assigning float to int variable x
